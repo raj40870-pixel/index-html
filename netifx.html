@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netflix Pro Manager</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+/* ===== RESET ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* ===== BODY ===== */
+body{
+  font-family: Arial, sans-serif;
+  background:#141414;
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* ===== NAVBAR ===== */
+.navbar{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  background:rgba(0,0,0,0.95);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 16px;
+  z-index:1000;
+}
+
+.logo{
+  width:95px;
+  cursor:pointer;
+}
+
+.nav-buttons{
+  display:flex;
+  gap:10px;
+}
+
+.nav-btn{
+  padding:10px 14px;
+  font-size:14px;
+  border-radius:6px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.btn-view{
+  background:#E50914;
+  color:#fff;
+}
+
+.btn-add{
+  background:#E50914;
+  color:#fff;
+}
+
+.nav-btn:hover{
+  opacity:.9;
+}
+
+/* ===== PAGES ===== */
+.page-section{
+  padding-top:110px;
+  min-height:100vh;
+}
+
+/* ===== HOME ===== */
+.search-container{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+}
+
+.search-container h1{
+  font-size:34px;
+  margin-bottom:25px;
+  font-weight:700;
+}
+
+/* SEARCH FIXED (NO JUMP) */
+.search-box{
+  width:100%;
+  max-width:420px;
+  background:#222;
+  border-radius:30px;
+  padding:14px 20px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.search-box i{
+  color:#aaa;
+}
+
+.search-box input{
+  flex:1;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:#fff;
+  font-size:15px;
+}
+
+/* ===== GRID ===== */
+.movie-grid{
+  margin-top:30px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  justify-content:center;
+}
+
+/* ===== CARD ===== */
+.movie-card{
+  width:160px;
+  background:#222;
+  border-radius:6px;
+  overflow:hidden;
+}
+
+.movie-card img{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+}
+
+.info{
+  padding:8px;
+}
+
+.info h4{
+  font-size:14px;
+  margin-bottom:4px;
+}
+
+.info p{
+  font-size:12px;
+  color:#bbb;
+}
+
+.info button{
+  margin-top:6px;
+  width:100%;
+  border:none;
+  background:none;
+  color:#ff4444;
+  cursor:pointer;
+}
+
+/* ===== ADD PAGE ===== */
+.form-wrapper{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.glass-form{
+  width:320px;
+  background:#1f1f1f;
+  padding:25px;
+  border-radius:10px;
+}
+
+.glass-form h2{
+  margin-bottom:15px;
+}
+
+.glass-form input,
+.glass-form select{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  background:#111;
+  border:1px solid #333;
+  color:#fff;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+}
+
+.btn-submit{
+  width:100%;
+  padding:12px;
+  background:#E50914;
+  color:#fff;
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.btn-cancel{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  background:none;
+  color:#aaa;
+  border:none;
+  cursor:pointer;
+}
+
+/* ===== MOBILE FIX ===== */
+@media(max-width:500px){
+  .search-container h1{
+    font-size:26px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav class="navbar">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" class="logo" onclick="showPage('home')">
+  <div class="nav-buttons">
+    <button class="nav-btn btn-view" onclick="showPage('viewAll')">
+      <i class="fas fa-th-large"></i> View All
+    </button>
+    <button class="nav-btn btn-add" onclick="showPage('add')">
+      <i class="fas fa-plus"></i> Add Movie
+    </button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="homePage" class="page-section">
+  <div class="search-container">
+    <h1>Find Your Movies</h1>
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input id="searchInput" placeholder="Search saved movies..." onkeyup="handleSearch()">
+    </div>
+    <div id="searchGrid" class="movie-grid"></div>
+  </div>
+</div>
+
+<!-- VIEW ALL -->
+<div id="viewAllPage" class="page-section" style="display:none">
+  <div class="movie-grid" id="allMoviesGrid"></div>
+</div>
+
+<!-- ADD -->
+<div id="addPage" class="page-section" style="display:none">
+  <div class="form-wrapper">
+    <div class="glass-form">
+      <h2>Add New Movie</h2>
+      <input id="mTitle" placeholder="Movie title">
+      <div class="row">
+        <select id="mGenre">
+          <option>Action</option>
+          <option>Drama</option>
+          <option>Comedy</option>
+          <option>Horror</option>
+        </select>
+        <input id="mRating" type="number" max="5" placeholder="Rating">
+      </div>
+      <input id="mUrl" placeholder="Poster image URL">
+      <button class="btn-submit" onclick="saveMovie()">Save & View</button>
+      <button class="btn-cancel" onclick="showPage('home')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let movies = JSON.parse(localStorage.getItem("netflixMovies")) || [];
+
+function showPage(p){
+  homePage.style.display="none";
+  viewAllPage.style.display="none";
+  addPage.style.display="none";
+
+  if(p==="home"){
+    homePage.style.display="block";
+    searchGrid.innerHTML="";
+    searchInput.value="";
+  }
+  if(p==="viewAll"){
+    viewAllPage.style.display="block";
+    renderMovies(movies,"allMoviesGrid");
+  }
+  if(p==="add"){
+    addPage.style.display="block";
+  }
+}
+
+function saveMovie(){
+  if(!mTitle.value || !mUrl.value) return alert("Fill details");
+  movies.push({
+    id:Date.now(),
+    title:mTitle.value,
+    genre:mGenre.value,
+    rating:mRating.value,
+    url:mUrl.value
+  });
+  localStorage.setItem("netflixMovies",JSON.stringify(movies));
+  mTitle.value=""; mUrl.value="";
+  showPage("viewAll");
+}
+
+function handleSearch(){
+  let q=searchInput.value.toLowerCase();
+  if(!q){searchGrid.innerHTML="";return;}
+  renderMovies(movies.filter(m=>m.title.toLowerCase().includes(q)),"searchGrid");
+}
+
+function renderMovies(list,gridId){
+  let g=document.getElementById(gridId);
+  g.innerHTML=list.map(m=>`
+    <div class="movie-card">
+      <img src="${m.url}">
+      <div class="info">
+        <h4>${m.title}</h4>
+        <p>⭐ ${m.rating} | ${m.genre}</p>
+        <button onclick="del(${m.id},'${gridId}')">Remove</button>
+      </div>
+    </div>`).join("");
+}
+
+function del(id,grid){
+  movies=movies.filter(m=>m.id!==id);
+  localStorage.setItem("netflixMovies",JSON.stringify(movies));
+  grid==="allMoviesGrid"?renderMovies(movies,grid):handleSearch();
+}
+</script>
+
+</body>
+</html>
